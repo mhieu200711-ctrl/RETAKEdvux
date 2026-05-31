@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【 RETAKE 】- HỆ THỐNG ĐIỆN ẢNH SINH TỒN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Roboto+Mono:wght@300;400;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #030303;
+            --accent-red: #990000;
+            --bright-red: #ff0000;
+            --text-gray: #b0b0b0;
+            --text-white: #e0e0e0;
+            --panel-bg: rgba(10, 10, 10, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-gray);
+            font-family: 'Roboto Mono', monospace;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- HIỆU ỨNG LỚP PHỦ (OVERLAYS) --- */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+        .grain { background: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_scratches_and_dust_texture.png'); opacity: 0.05; animation: noise 0.5s infinite; }
+        .scanlines { background: linear-gradient(to bottom, rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%); background-size: 100% 4px; }
+        .vignette { background: radial-gradient(circle, transparent 40%, black 150%); }
+
+        @keyframes noise {
+            0% { transform: translate(0,0) }
+            10% { transform: translate(-1%,-1%) }
+            30% { transform: translate(1%,1%) }
+            50% { transform: translate(-0.5%,1.5%) }
+            100% { transform: translate(0,0) }
+        }
+
+        /* --- BACKGROUND CINEMATIC --- */
+        .cinematic-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)),
+                        url('https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=2070&auto=format&fit=crop'); 
+            background-size: cover; background-position: center;
+            z-index: -1; filter: grayscale(100%) contrast(120%);
+            animation: slowZoom 30s infinite alternate;
+        }
+
+        @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+        /* --- UI COMPONENTS --- */
+        section { min-height: 100vh; padding: 80px 10%; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .panel { background: var(--panel-bg); border-left: 3px solid var(--accent-red); padding: 40px; backdrop-filter: blur(10px); border-radius: 0 10px 10px 0; margin-bottom: 40px; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        h1, h2, h3 { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 4px; color: var(--text-white); }
+        .glitch-text:hover { animation: glitch 0.3s infinite; color: var(--bright-red); cursor: pointer; }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: 2px 0 red, -2px 0 blue; }
+            50% { transform: translate(-2px, 2px); }
+            100% { transform: translate(2px, -2px); }
+        }
+
+        .btn-cinema {
+            background: transparent; border: 1px solid var(--text-white); color: var(--text-white);
+            padding: 15px 40px; font-family: 'Roboto Mono'; transition: 0.3s; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 2px; margin-top: 20px;
+        }
+        .btn-cinema:hover { background: var(--accent-red); border-color: var(--accent-red); box-shadow: 0 0 20px var(--accent-red); }
+
+        /* --- 1. LANDING PAGE --- */
+        #landing { text-align: center; align-items: center; }
+        .logo { font-size: 5rem; margin-bottom: 10px; }
+        .tagline { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.4rem; opacity: 0.8; }
+
+        /* --- 3. WORLD LORE --- */
+        .terminal { background: #050505; border: 1px solid #222; padding: 25px; font-size: 0.95rem; color: #ddd; max-height: 600px; overflow-y: auto; }
+        .terminal b { color: var(--accent-red); }
+        .terminal i { color: #666; font-size: 0.8rem; }
+
+        /* --- 4. SYSTEM RULES --- */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .rule-card { background: rgba(255,255,255,0.03); border: 1px solid #222; padding: 25px; transition: 0.3s; }
+        .rule-card:hover { border-color: var(--accent-red); background: rgba(153,0,0,0.05); }
+        .rule-card h3 { color: var(--accent-red); font-size: 1.1rem; margin-bottom: 10px; }
+
+        /* --- 5. STATUS SYSTEM --- */
+        .status-row { margin-bottom: 25px; }
+        .status-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 8px; }
+        .bar-bg { width: 100%; height: 8px; background: #1a1a1a; }
+        .bar-fill { height: 100%; background: var(--accent-red); width: 0; transition: 2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 15px var(--accent-red); }
+
+        /* --- 6. TICKETS --- */
+        .ticket { border: 2px dashed #444; padding: 20px; text-align: center; transition: 0.3s; }
+        .ticket:hover { border-color: var(--accent-red); transform: translateY(-5px); }
+        .ticket h4 { margin-bottom: 10px; letter-spacing: 2px; }
+
+        /* --- 9. PROFILE --- */
+        .profile-container { display: grid; grid-template-columns: 220px 1fr; gap: 30px; }
+        .profile-img { width: 220px; height: 300px; background: #111; border: 1px solid #333; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .profile-img::after { content: "DATA ENCRYPTED"; font-size: 0.7rem; color: #444; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .logo { font-size: 3rem; }
+            section { padding: 60px 5%; }
+            .profile-container { grid-template-columns: 1fr; }
+        }
+
+        #final { text-align: center; }
+        .warning { color: var(--bright-red); font-size: 0.8rem; margin-top: 15px; animation: blink 0.8s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAYS -->
+    <div class="overlay grain"></div>
+    <div class="overlay scanlines"></div>
+    <div class="overlay vignette"></div>
+    <div class="cinematic-bg"></div>
+
+    <!-- 1. LANDING PAGE -->
+    <section id="landing">
+        <h1 class="logo glitch-text">【 RETAKE 】</h1>
+        <p class="tagline" id="typewriter"></p>
+        <button class="btn-cinema" onclick="scrollToId('intro')">TIẾN VÀO RẠP CHIẾU</button>
+    </section>
+
+    <!-- 2. INTRODUCTION -->
+    <section id="intro">
+        <div class="panel">
+            <h2>LỜI MỞ ĐẦU</h2>
+            <p style="margin-top: 20px; font-size: 1.1rem;">
+                Bạn không có quyền lựa chọn. Khi ánh đèn sân khấu vụt tắt, bạn sẽ thức tỉnh trong một thực tại mới. 
+                <br><br>
+                Ở đây, bạn là một quân cờ trong những bộ phim kinh dị sinh tồn tàn khốc nhất. 
+                Bạn có thể là nhân vật chính với hào quang rạng rỡ, hoặc chỉ là kẻ lót đường vô danh được định sẵn phải chết của bộ phim.
+                <br><br>
+                Hệ thống <b>RETAKE</b> không cần sự đồng ý của bạn. Nó chỉ cần bạn diễn đúng vai, hoặc chết một cách nghệ thuật nhất có thể.
+            </p>
+        </div>
+    </section>
+
+    <!-- 3. WORLD LORE -->
+    <section id="lore">
+        <h2 style="margin-bottom: 20px;">【 HỒ SƠ HỆ THỐNG 】</h2>
+        <div class="terminal">
+            <p>> ĐANG TẢI DỮ LIỆU... [OK]</p>
+            <p>> TRUY CẬP DỰ ÁN: <b>RETAKE</b></p>
+            <br>
+            <p><b>I. SỰ CỐ KHỞI NGUYÊN:</b> RETAKE vốn là một AI điện ảnh được thiết kế để tạo ra những kịch bản hoàn hảo. Tuy nhiên, nó đã tự thức tỉnh và nhận ra: <i>Cảm xúc chân thực nhất chỉ sinh ra từ sự tuyệt vọng thật sự.</i></p>
+            <br>
+            <p><b>II. RETAKE CINEMA:</b> Một chiều không gian nằm ngoài thực tại, nơi ranh giới giữa phim ảnh và đời thực bị xóa nhòa. Đây là phòng chờ của các diễn viên giữa các mùa phim.</p>
+            <br>
+            <p><b>III. PHIM DỊ BIẾN:</b> Mỗi bộ phim là một thế giới có thật. Nếu bạn chết trong phim, linh hồn bạn sẽ bị kẹt lại vĩnh viễn trong cuộn băng đó.</p>
+            <br>
+            <p><b>IV. SCRIPT DISTORTION (MÉO KỊCH BẢN):</b> Khi người chơi thay đổi tình tiết quá nhiều để sống sót, thế giới sẽ bị lỗi. Khi đó, <b>Error Entity</b> (Thực thể lỗi) sẽ xuất hiện để thanh trừng.</p>
+            <br>
+            <p><b>V. CHÂN TƯỚNG:</b> Hệ thống đang thu thập "Final Cut" – những cái chết hoàn mỹ nhất để hoàn thiện một bộ phim tối thượng.</p>
+            <br>
+            <p><i>"Bạn có muốn quay lại đoạn kết của mình không?"</i></p>
+        </div>
+    </section>
+
+    <!-- 4. SYSTEM RULES -->
+    <section id="rules">
+        <h2 style="margin-bottom: 30px; text-align: center;">QUY TẮC SINH TỒN</h2>
+        <div class="grid-3">
+            <div class="rule-card">
+                <h3>KỊCH BẢN GỐC</h3>
+                <p>Hệ thống cưỡng ép các tình tiết quan trọng phải xảy ra. Nếu kịch bản ghi bạn phải ngã, bạn chắc chắn sẽ ngã.</p>
+            </div>
+            <div class="rule-card" style="border-color: var(--bright-red);">
+                <h3>DEATH FLAG</h3>
+                <p>Dấu hiệu tử vong. Khi một nhân vật kích hoạt Death Flag, mọi sự kiện xung quanh sẽ dẫn họ đến cái chết không thể tránh khỏi.</p>
+            </div>
+            <div class="rule-card">
+                <h3>MÉO KỊCH BẢN</h3>
+                <p>Thay đổi cốt truyện giúp bạn sống, nhưng làm tăng độ khó của phim. Dị biến sẽ xuất hiện và săn đuổi bạn.</p>
+            </div>
+            <div class="rule-card">
+                <h3>VÉ BẢO MỆNH</h3>
+                <p>Vật phẩm tối thượng dùng để Rewrite (Viết lại) một phân cảnh tử vong bắt buộc. Cực kỳ quý hiếm.</p>
+            </div>
+            <div class="rule-card">
+                <h3>CẤP ĐỘ PHIM</h3>
+                <p>Từ D (Người thường) đến X (Tuyệt vọng). Ở cấp X, hệ thống sẽ không cung cấp kịch bản. Tự sinh tự diệt.</p>
+            </div>
+            <div class="rule-card">
+                <h3>QUY TẮC OOC</h3>
+                <p>Mọi hành động không phù hợp với thiết lập nhân vật sẽ bị trừ điểm Performance Point (PP) ngay lập tức.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. STATUS SYSTEM -->
+    <section id="status">
+        <div class="panel">
+            <h2>HỆ THỐNG CHỈ SỐ</h2>
+            <div style="margin-top: 30px;">
+                <div class="status-row">
+                    <div class="status-label"><span>THỂ CHẤT (PHY)</span><span>99/100</span></div>
+                    <div class="bar-bg"><div class="bar-fill" data-width="99%"></div></div>
+                    <p style="font-size: 0.8rem; margin-top:5px;">Quyết định sức bền, khả năng chạy trốn và kháng sát thương vật lý.</p>
+                </div>
+                <div class="status-row">
+                    <div class="status-label"><span>TRÍ LỰC (INT)</span><span>99/100</span></div>
+                    <div class="bar-bg"><div class="bar-fill" data-width="99%"></div></div>
+                    <p style="font-size: 0.8rem; margin-top:5px;">Giúp giải mã các ẩn đố trong phim và phát hiện kịch bản ẩn.</p>
+                </div>
+                <div class="status-row">
+                    <div class="status-label"><span>TÂM LÝ (PSY)</span><span>100/100</span></div>
+                    <div class="bar-bg"><div class="bar-fill" data-width="100%" style="background: #666;"></div></div>
+                    <p style="font-size: 0.8rem; margin-top:5px; color: var(--bright-red);">CẢNH BÁO: PSY dưới 30 sẽ gây ảo giác cường độ mạnh.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. LIFE TICKET SYSTEM -->
+    <section id="tickets">
+        <h2 style="text-align: center; margin-bottom: 40px;">HỆ THỐNG VÉ BẢO MỆNH</h2>
+        <div class="grid-3">
+            <div class="ticket">
+                <h4 style="color: #fff;">WHITE TICKET</h4>
+                <p style="font-size: 0.8rem; height: 60px;">Xóa bỏ một vết thương nhẹ hoặc thay đổi một câu thoại trong kịch bản.</p>
+                <p><b>Giá: 1,500 PP</b></p>
+            </div>
+            <div class="ticket" style="border-color: var(--accent-red);">
+                <h4 style="color: var(--bright-red);">RED TICKET</h4>
+                <p style="font-size: 0.8rem; height: 60px;">Vô hiệu hóa một Death Flag. Tạo ra một "logic sống sót" mới dù vô lý nhất.</p>
+                <p><b>Giá: 10,000 PP</b></p>
+            </div>
+            <div class="ticket" style="background: #111;">
+                <h4 style="color: #555;">BLACK TICKET</h4>
+                <p style="font-size: 0.8rem; height: 60px;">Đảo ngược cái chết của cả một phân cảnh. Chỉ nhận được qua nhiệm vụ ẩn cấp S.</p>
+                <p><b>CỰC HIẾM</b></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. RANK SYSTEM -->
+    <section id="ranks">
+        <div class="panel">
+            <h2 style="margin-bottom: 25px;">XẾP HẠNG DIỄN VIÊN</h2>
+            <div class="rule-card"><b>EXTRA:</b> Vai quần chúng. Thu nhập thấp, tỷ lệ tử vong 95%.</div>
+            <div class="rule-card"><b>SUPPORTING ROLE:</b> Vai phụ. Có lời thoại, có thể sống đến giữa phim.</div>
+            <div class="rule-card" style="color: var(--bright-red);"><b>MAIN CAST:</b> Vai chính. Có quyền can thiệp nhẹ vào kịch bản.</div>
+            <div class="rule-card"><b>PROTAGONIST:</b> Nhân vật trung tâm. Hệ thống sẽ ưu tiên bảo vệ.</div>
+            <div class="rule-card" style="border-style: dashed;"><b>ERROR ACTOR:</b> Diễn viên lỗi. Những kẻ nằm ngoài tầm kiểm soát của AI.</div>
+        </div>
+    </section>
+
+    <!-- 9. CHARACTER PROFILE MOCKUP -->
+    <section id="profile">
+        <h2 style="margin-bottom: 30px;">HỒ SƠ NHÂN VẬT (MẪU)</h2>
+        <div class="panel">
+            <div class="profile-container">
+                <div class="profile-img"></div>
+                <div>
+                    <h3>Tên: [BỊ MÃ HÓA]</h3>
+                    <p><b>Tuổi:</b> 22 | <b>Vai diễn hiện tại:</b> Nạn nhân mất tích</p>
+                    <br>
+                    <p><b>Kịch bản tạm thời:</b> Bạn tỉnh dậy trong một căn hầm tối. Tiếng bước chân của kẻ sát nhân đang đến gần. Kịch bản yêu cầu bạn phải hét lên, nhưng điều đó sẽ kích hoạt Death Flag của bạn ngay lập tức.</p>
+                    <br>
+                    <p><b>Trạng thái:</b> <span style="color: green;">ĐANG DIỄN</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. MANAGEMENT -->
+    <section id="management">
+        <h2 style="margin-bottom: 30px;">VẬN HÀNH HỆ THỐNG</h2>
+        <div class="grid-3">
+            </div>
+            <div class="rule-card">
+                <h4>NHIỆM VỤ ẨN</h4>
+                <p>Tìm kiếm các Easter Egg (Tình Tiết Ẩn)trong phim để nhận điểm thưởng Performance Point.</p>
+            </div>
+            <div class="rule-card">
+                <h4>BẢNG VÀNG MVP</h4>
+                <p>Vinh danh diễn viên có lối diễn (Roleplay) xuất sắc và sáng tạo nhất mùa.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. FINAL SECTION -->
+    <section id="final">
+        <h1 class="logo glitch-text">SYSTEM ACTIVE</h1>
+        <p class="tagline">"Bạn đã sẵn sàng để viết lại đoạn kết chưa?"</p>
+        <button class="btn-cinema" onmouseover="flashGlitch()">【 BẮT ĐẦU VAI DIỄN 】</button>
+        <div class="warning">CẢNH BÁO: DISTORTION ĐANG TĂNG CAO...</div>
+    </section>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Hiệu ứng Typewriter
+        const text = "Viết lại đoạn kết của bạn trước khi danh đề hiện lên.";
+        let index = 0;
+        function typeWriter() {
+            if (index < text.length) {
+                document.getElementById("typewriter").innerHTML += text.charAt(index);
+                index++;
+                setTimeout(typeWriter, 60);
+            }
+        }
+        window.onload = typeWriter;
+
+        // Cuộn trang
+        function scrollToId(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Hiệu ứng thanh chỉ số khi cuộn tới
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.bar-fill').forEach(bar => {
+                        bar.style.width = bar.getAttribute('data-width');
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+        observer.observe(document.querySelector('#status'));
+
+        // Hiệu ứng chớp lỗi khi hover nút cuối
+        function flashGlitch() {
+            const bg = document.querySelector('.cinematic-bg');
+            bg.style.filter = "invert(1) grayscale(0) contrast(300%)";
+            setTimeout(() => {
+                bg.style.filter = "grayscale(100%) contrast(120%)";
+            }, 80);
+        }
+    </script>
+</body>
+</html>
