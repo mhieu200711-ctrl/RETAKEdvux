@@ -29,7 +29,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api', playerRoutes);
 app.use('/api', contentRoutes);
 app.use('/api/admin', adminRoutes);
-uploadRouter(app);
+app.use('/api', uploadRouter(express.Router()));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', index: false, fallthrough: true }));
 
 // Production build (npm run build) is served by the API when it exists.
