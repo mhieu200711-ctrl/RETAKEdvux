@@ -41,8 +41,23 @@ export default function ActorCard({ character, teamName }) {
       const canvas = canvasRef.current;
       if (!canvas || !character) return;
       setDrawing(true);
+      // The card is drawn with the RETAKE typefaces, so wait for those exact faces
+      // before painting; otherwise canvas text falls back to a generic font and the
+      // exported PNG no longer matches the site's typography.
+      const faces = [
+        '600 13px "IBM Plex Mono"',
+        '500 11px "IBM Plex Mono"',
+        '600 11px "IBM Plex Mono"',
+        '500 10px "IBM Plex Mono"',
+        '600 14px "IBM Plex Mono"',
+        '500 9px "IBM Plex Mono"',
+        '600 48px "IBM Plex Mono"',
+        '700 34px "Be Vietnam Pro"',
+        '600 15px "Be Vietnam Pro"',
+      ];
       try {
-        await document.fonts?.ready;
+        await Promise.all(faces.map((face) => document.fonts.load(face, 'RETAKE 0123456789')));
+        await document.fonts.ready;
       } catch {
         /* fonts optional */
       }
